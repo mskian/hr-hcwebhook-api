@@ -1,5 +1,5 @@
-fastapi>=0.115.0
-uvicorn[standard]>=0.32.0
-gunicorn>=23.0.0
-orjson>=3.10.0
-python-dotenv>=1.0.1
+fastapi
+uvicorn[standard]
+gunicorn
+orjson
+python-dotenv
