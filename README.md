@@ -4,7 +4,7 @@ A lightweight, self-hosted FastAPI + SQLite backend and web dashboard built for 
 
 Designed for personal low-memory servers (**tested on 1 GB and 2 GB RAM VPS instances**), capable of ingesting **100,000+ (1 lakh+) heart rate records** per request using `orjson`, gzip decompression, and chunked background SQLite WAL inserts.
 
-Repository: [https://github.com/mskian/hr-hcwebhook-api](https://github.com/mskian/hr-hcwebhook-api)
+Repository: <https://github.com/mskian/hr-hcwebhook-api>
 
 ---
 
@@ -83,9 +83,9 @@ Edit `.env` and set at minimum `WEBHOOK_API_KEY` (32+ characters required) and `
 | `HOST` | `127.0.0.1` (`.env.example`) / `0.0.0.0` (`main.py`) | Bind interface |
 | `PORT` | `8085` | TCP listening port |
 | `DATABASE_PATH` | `./data/heart_rate.db` | SQLite database file path |
-| `WEBHOOK_API_KEY` | *(required, >= 32 chars)* | `X-API-Key` secret for `POST /webhook` |
-| `DASHBOARD_API_KEY` | *(optional, >= 32 chars)* | Protects `/` and `/api/*` via `X-API-Key` or `dashboard_key` cookie |
-| `ADMIN_API_KEY` | *(optional, >= 32 chars)* | Protects `POST /admin/purge` (falls back to `WEBHOOK_API_KEY`) |
+| `WEBHOOK_API_KEY` | *(required, `>= 32` chars)* | `X-API-Key` secret for `POST /webhook` |
+| `DASHBOARD_API_KEY` | *(optional, `>= 32` chars)* | Protects `/` and `/api/*` via `X-API-Key` or `dashboard_key` cookie |
+| `ADMIN_API_KEY` | *(optional, `>= 32` chars)* | Protects `POST /admin/purge` (falls back to `WEBHOOK_API_KEY`) |
 | `IP_HASH_SALT` | *(random per boot if empty)* | Salt for hashing client IPs in `webhook_events` |
 | `MAX_BODY_BYTES` | `67108864` (64 MB) | Max `POST` body size (up to 128 MB) |
 | `MAX_RECORDS_PER_REQUEST` | `150000` | Max records per webhook payload (up to 500,000) |
@@ -129,7 +129,7 @@ source .venv/bin/activate
 gunicorn main:app -k uvicorn.workers.UvicornWorker --bind 0.0.0.0:8085 --workers 1 --forwarded-allow-ips="127.0.0.1"
 ```
 
-*(Bind to `127.0.0.1:8085` instead of `0.0.0.0:8085` when running behind Nginx or Caddy on the same machine.)*
+> **Tip:** Bind to `127.0.0.1:8085` instead of `0.0.0.0:8085` when running behind Nginx or Caddy on the same machine.
 
 ### Production `systemd` service
 
@@ -448,19 +448,19 @@ curl -s -X POST "[http://127.0.0.1:8085/admin/purge?days=3&vacuum=true](http://1
 - **Permissions:** On startup, the parent directory is set to `0700` and the `.db` file to `0600`.
 - **Safe Live Backup:** Never copy only `heart_rate.db` while the service is running without its `-wal` and `-shm` files. Use SQLite's online backup command instead:
 
-```bash
-sqlite3 ./data/heart_rate.db ".backup ./heart_rate_backup.db"
-```
+  ```bash
+  sqlite3 ./data/heart_rate.db ".backup ./heart_rate_backup.db"
+  ```
 
 - **Restore:** Stop the service, remove stale `-wal`/`-shm` files, copy the backup into place, verify `chmod 600`, and restart:
 
-```bash
-sudo systemctl stop hr-hcwebhook-api
-rm -f ./data/heart_rate.db-wal ./data/heart_rate.db-shm
-cp ./heart_rate_backup.db ./data/heart_rate.db
-chmod 600 ./data/heart_rate.db
-sudo systemctl start hr-hcwebhook-api
-```
+  ```bash
+  sudo systemctl stop hr-hcwebhook-api
+  rm -f ./data/heart_rate.db-wal ./data/heart_rate.db-shm
+  cp ./heart_rate_backup.db ./data/heart_rate.db
+  chmod 600 ./data/heart_rate.db
+  sudo systemctl start hr-hcwebhook-api
+  ```
 
 - **Reclaiming Disk Space:** Deleting rows in SQLite does not shrink the file until `VACUUM` runs. Call `POST /admin/purge?vacuum=true` or run `sqlite3 ./data/heart_rate.db "VACUUM;"` during low activity.
 - **Storage Placement:** Store `DATABASE_PATH` on a local filesystem (SSD/NVMe/local disk), not on `tmpfs`, NFS, or SMB shares.
