@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+    <meta name="referrer" content="no-referrer">
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#f6f7fb">
+
+    <title>Heart Monitor</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+    <svg class="icon-defs" aria-hidden="true" focusable="false">
+        <defs>
+            <symbol id="icon-pulse" viewBox="0 0 24 24">
+                <path d="M2 12h4l2.5-7 4 14 2.5-7h2.5" fill="none"
+                      stroke="currentColor" stroke-width="2.2"
+                      stroke-linecap="round" stroke-linejoin="round"/>
+            </symbol>
+
+            <symbol id="icon-refresh" viewBox="0 0 24 24">
+                <path d="M20 11a8 8 0 1 0-1.2 5" fill="none"
+                      stroke="currentColor" stroke-width="2.2"
+                      stroke-linecap="round"/>
+                <path d="M20 4v7h-7" fill="none" stroke="currentColor"
+                      stroke-width="2.2" stroke-linecap="round"
+                      stroke-linejoin="round"/>
+            </symbol>
+
+            <symbol id="icon-heart" viewBox="0 0 24 24">
+                <path d="M12 20.5 4.2 13a4.8 4.8 0 0 1 7.8-5.4A4.8 4.8 0 0 1
+                         19.8 13Z" fill="currentColor"/>
+            </symbol>
+
+            <symbol id="icon-sensor" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="2.4" fill="currentColor"/>
+                <path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4"
+                      fill="none" stroke="currentColor" stroke-width="2.2"
+                      stroke-linecap="round"/>
+                <path d="M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0
+                         14.2" fill="none" stroke="currentColor"
+                      stroke-width="2.2" stroke-linecap="round" opacity="0.45"/>
+            </symbol>
+
+            <symbol id="icon-lock" viewBox="0 0 24 24">
+                <rect x="4.5" y="10" width="15" height="10" rx="3"
+                      fill="currentColor"/>
+                <path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10" fill="none"
+                      stroke="currentColor" stroke-width="2.2"
+                      stroke-linecap="round"/>
+            </symbol>
+
+            <symbol id="icon-moon" viewBox="0 0 24 24">
+                <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"
+                      fill="none" stroke="currentColor" stroke-width="2.2"
+                      stroke-linejoin="round"/>
+            </symbol>
+
+            <symbol id="icon-chart" viewBox="0 0 24 24">
+                <path d="M4 20V10M10 20V4M16 20v-8M22 20H2" fill="none"
+                      stroke="currentColor" stroke-width="2.2"
+                      stroke-linecap="round"/>
+            </symbol>
+        </defs>
+    </svg>
+
+    <main class="page-shell">
+
+        <header class="topbar">
+            <div class="brand">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg class="icon icon-lg"><use href="#icon-pulse"/></svg>
+                </span>
+
+                <div class="brand-text">
+                    <h1>Heart</h1>
+                    <p id="headerDate">Today</p>
+                </div>
+            </div>
+
+            <button id="refreshBtn" class="icon-button" type="button"
+                    aria-label="Refresh readings">
+                <svg class="icon"><use href="#icon-refresh"/></svg>
+            </button>
+        </header>
+
+        <section class="hero-card" aria-labelledby="cardLabel">
+            <div class="hero-ring" aria-hidden="true"></div>
+            <div class="hero-ring hero-ring-2" aria-hidden="true"></div>
+
+            <div class="hero-top">
+                <span class="pill">
+                    <span class="pill-dot" aria-hidden="true"></span>
+                    <span id="statusText">Live</span>
+                </span>
+
+                <svg class="icon hero-heart" aria-hidden="true">
+                    <use href="#icon-heart"/>
+                </svg>
+            </div>
+
+            <div class="hero-measure">
+                <p id="cardLabel" class="hero-label">Current</p>
+
+                <p class="hero-value">
+                    <output id="latestBpm" class="hero-bpm"
+                            aria-live="polite">--</output>
+                    <span class="hero-unit">BPM</span>
+                </p>
+
+                <p id="latestTime" class="hero-time">
+                    Waiting for the first reading
+                </p>
+            </div>
+        </section>
+
+        <section class="rhr-card" aria-labelledby="rhrLabel">
+            <div class="rhr-ring" aria-hidden="true">
+                <svg viewBox="0 0 36 36" class="rhr-ring-svg">
+                    <circle class="rhr-ring-track" cx="18" cy="18" r="15.5"/>
+                    <circle id="rhrRingFill" class="rhr-ring-fill"
+                            cx="18" cy="18" r="15.5"/>
+                </svg>
+                <svg class="icon rhr-ring-icon"><use href="#icon-moon"/></svg>
+            </div>
+
+            <div class="rhr-body">
+                <p id="rhrLabel" class="rhr-label">Resting Heart Rate</p>
+
+                <p class="rhr-value-row">
+                    <output id="rhrValue" class="rhr-value"
+                            aria-live="polite">--</output>
+                    <span class="rhr-unit">BPM</span>
+                </p>
+
+                <p id="rhrMeta" class="rhr-meta">
+                    Waiting for enough readings
+                </p>
+
+                <div class="rhr-window" role="group" aria-label="Custom sleep window in 12-hour IST format">
+                    <div class="rhr-window-fields">
+                        <div class="rhr-time-field">
+                            <span>Sleep (IST)</span>
+                            <div class="rhr-time-selects">
+                                <select id="sleepStartHour" aria-label="Sleep hour">
+                                    <option value="10" selected>10</option>
+                                </select>
+                                <span class="rhr-time-sep" aria-hidden="true">:</span>
+                                <select id="sleepStartMin" aria-label="Sleep minute">
+                                    <option value="45" selected>45</option>
+                                </select>
+                                <select id="sleepStartPeriod" aria-label="Sleep AM or PM">
+                                    <option value="AM">AM</option>
+                                    <option value="PM" selected>PM</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="rhr-time-field">
+                            <span>Wake (IST)</span>
+                            <div class="rhr-time-selects">
+                                <select id="sleepEndHour" aria-label="Wake hour">
+                                    <option value="06" selected>06</option>
+                                </select>
+                                <span class="rhr-time-sep" aria-hidden="true">:</span>
+                                <select id="sleepEndMin" aria-label="Wake minute">
+                                    <option value="00" selected>00</option>
+                                </select>
+                                <select id="sleepEndPeriod" aria-label="Wake AM or PM">
+                                    <option value="AM" selected>AM</option>
+                                    <option value="PM">PM</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="rhr-window-actions">
+                        <button id="applySleepBtn" class="rhr-window-btn rhr-window-btn-primary" type="button">Apply</button>
+                        <button id="resetSleepBtn" class="rhr-window-btn" type="button">Default</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="chip-row">
+            <div class="chip">
+                <span class="chip-icon" aria-hidden="true">
+                    <svg class="icon icon-sm"><use href="#icon-sensor"/></svg>
+                </span>
+                <span class="chip-text">
+                    <strong>Health Connect</strong>
+                    <span id="connectionText">Checking…</span>
+                </span>
+                <span id="connectionDot" class="chip-dot" aria-hidden="true"></span>
+            </div>
+        </section>
+
+        <section class="history-card" aria-labelledby="historyLabel">
+            <header class="history-header">
+                <div class="history-title">
+                    <span class="history-icon" aria-hidden="true">
+                        <svg class="icon icon-sm"><use href="#icon-chart"/></svg>
+                    </span>
+                    <h2 id="historyLabel">Last 20 readings</h2>
+                </div>
+                <span id="historyMeta" class="history-meta">Loading…</span>
+            </header>
+
+            <div id="historySpark" class="history-spark"
+                 role="img"
+                 aria-label="Sparkline of recent heart rate readings"></div>
+
+            <ul id="historyList" class="history-list"
+                aria-live="polite" aria-busy="false"></ul>
+
+            <p id="historyEmpty" class="history-empty" hidden>
+                No readings yet.
+            </p>
+        </section>
+
+        <footer class="footer">
+            <svg class="icon icon-sm" aria-hidden="true">
+                <use href="#icon-lock"/>
+            </svg>
+            <span>Private dashboard · Not a medical device</span>
+        </footer>
+
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script src="/static/app.js" defer></script>
+
+</body>
+</html>
